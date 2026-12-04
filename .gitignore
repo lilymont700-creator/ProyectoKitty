@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+
+# Datos privados de quienes usan a Tikky (nombres, gustos)
+perfil.json
+datos/perfil.json
+datos/perfil.anterior.json
+
+# Lo que aprende al usarse: se vuelve a crear solo desde semilla.py
+datos/conocimiento.json
+conocimiento_v2.json
+
+# Archivos temporales, respaldos y dañados
+*.tmp
+*.respaldo.json
+*.dañado.json

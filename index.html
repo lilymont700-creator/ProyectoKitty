@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tikky </title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff4ec; --card:#ffffff; --escena:#ffe3d1; --ink:#4a3328; --soft:#8c6b5a;
+  --accent:#ff8fab; --accent2:#ffb677; --me:#ffd6e0; --cat:#fff0e3; --line:#f3d9c8;
+  --si:#5bbf8a; --no:#e5738a;
+  box-sizing:border-box; background:var(--bg);
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#241a1c; --card:#2f2326; --escena:#3a2a2e; --ink:#fbeee6; --soft:#c9a99a;
+    --accent:#ff8fab; --accent2:#ffb677; --me:#6b3a4a; --cat:#3d2d31; --line:#4a373b;
+    --si:#6fd6a0; --no:#ff8fa3;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#241a1c; --card:#2f2326; --escena:#3a2a2e; --ink:#fbeee6; --soft:#c9a99a;
+  --me:#6b3a4a; --cat:#3d2d31; --line:#4a373b; --si:#6fd6a0; --no:#ff8fa3;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Fredoka","Nunito","Segoe UI Rounded","Segoe UI",system-ui,sans-serif;font-size:17px;-webkit-tap-highlight-color:transparent}
+.app{height:100%;max-width:1100px;margin:0 auto;padding:12px;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
+.escena{position:relative;background:var(--escena);border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:14px 12px 16px;overflow:hidden;min-height:0}
+.habla{min-height:40px;max-width:90%;background:var(--card);border-radius:18px;padding:8px 16px;font-weight:500;text-align:center;box-shadow:0 3px 0 var(--line);margin-bottom:6px;opacity:0;transform:translateY(6px);transition:.25s}
+.habla.on{opacity:1;transform:none}
+#gatoWrap{width:min(46vw,210px);cursor:pointer;transform-origin:50% 100%;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#gato{width:100%;height:auto;display:block;overflow:visible}
+.sombra{width:min(40vw,180px);height:14px;border-radius:50%;background:rgba(0,0,0,.12);margin-top:-4px}
+.pista{font-size:.82rem;color:var(--soft);margin-top:8px}
+.chat{background:var(--card);border-radius:28px;display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:0 4px 0 var(--line)}
+.top{padding:14px 18px;border-bottom:2px dashed var(--line);display:flex;align-items:center;gap:10px;font-weight:600;flex-wrap:wrap}
+.top small{color:var(--soft);font-weight:400}
+.top .estado{margin-left:auto;font-size:.78rem}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth;overscroll-behavior:contain}
+.b{max-width:85%;padding:10px 15px;border-radius:20px;line-height:1.35;animation:pop .25s ease-out;overflow-wrap:anywhere}
+.b.cat{background:var(--cat);align-self:flex-start;border-bottom-left-radius:6px}
+.b.me{background:var(--me);align-self:flex-end;border-bottom-right-radius:6px}
+.b.typing{color:var(--soft);font-size:.9rem}
+.sn{display:inline-block;font-weight:600;font-size:1.05rem;padding:2px 12px;border-radius:999px;margin-right:6px;color:#fff}
+.sn.si{background:var(--si)} .sn.no{background:var(--no)}
+.fb{display:flex;gap:6px;margin-top:6px}
+.fbtn{font:inherit;font-size:.95rem;border:2px solid var(--line);background:transparent;border-radius:999px;padding:2px 10px;min-height:32px;cursor:pointer;color:var(--ink)}
+.fbtn:hover,.fbtn:active{border-color:var(--accent);background:var(--card)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-self:flex-start;max-width:95%}
+.chip{font:inherit;font-size:.92rem;border:2px solid var(--accent);background:transparent;color:var(--ink);padding:8px 14px;min-height:40px;border-radius:999px;cursor:pointer}
+.chip:hover,.chip:active{background:var(--accent);color:#fff}
+.form{display:flex;gap:8px;padding:12px;border-top:2px dashed var(--line)}
+.form input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:12px 18px;min-height:48px;outline:none}
+.form input:focus{border-color:var(--accent)}
+.form button{font:inherit;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));border:0;border-radius:999px;padding:0 22px;min-height:48px;cursor:pointer}
+.form button:active{transform:scale(.95)}
+.corazon{position:absolute;font-size:1.6rem;pointer-events:none;animation:sube 1.2s ease-out forwards}
+
+/* ----- Gatita: animaciones ----- */
+.ojos>g,.boca>g{display:none}
+#gato[data-m="n"] .n,#gato[data-m="h"] .h,#gato[data-m="s"] .s,#gato[data-m="q"] .q{display:inline}
+#gato[data-m="n"] .mn,#gato[data-m="h"] .mn,#gato[data-m="q"] .mn,#gato[data-m="s"] .ms{display:inline}
+.cuerpo{transform-origin:50% 100%;animation:respira 3.2s ease-in-out infinite}
+.cola{transform-origin:196px 175px;animation:cola 2.4s ease-in-out infinite}
+#gatoWrap.apachurra{animation:apachurra .75s ease-out}
+#gatoWrap.sacude{animation:sacude .8s ease-in-out}
+@keyframes respira{50%{transform:scale(1.02,.975)}}
+@keyframes cola{50%{transform:rotate(14deg)}}
+@keyframes apachurra{0%{transform:scale(1,1)}22%{transform:scale(1.28,.62)}48%{transform:scale(.9,1.14)}72%{transform:scale(1.1,.88)}100%{transform:scale(1,1)}}
+@keyframes sacude{0%,100%{transform:translateX(0) rotate(0)}12%{transform:translateX(-14px) rotate(-8deg)}30%{transform:translateX(14px) rotate(8deg)}48%{transform:translateX(-12px) rotate(-6deg)}66%{transform:translateX(10px) rotate(5deg)}84%{transform:translateX(-5px) rotate(-2deg)}}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@keyframes sube{from{transform:translateY(0) scale(.6);opacity:1}to{transform:translateY(-110px) scale(1.2);opacity:0}}
+@media (prefers-reduced-motion: reduce){.cuerpo,.cola{animation:none}}
+
+/* ----- Tablet / compu ----- */
+@media (min-width:760px){
+  .app{grid-template-columns:minmax(300px,38%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:18px;padding:20px}
+  .escena{justify-content:center}
+  #gatoWrap{width:min(100%,300px)}
+  .sombra{width:240px}
+  body{font-size:18px}
+}
+@media (max-height:520px) and (max-width:759px){#gatoWrap{width:110px}.pista{display:none}}
+</style>
+</head>
+<body>
+<main class="app">
+  <section class="escena" aria-label="Tikky la gatita">
+    <div class="habla" id="habla" role="status"></div>
+    <div id="gatoWrap" title="¡Tócame!">
+      <svg id="gato" data-m="n" viewBox="0 0 240 230" aria-label="Gatita Tikky">
+        <path class="cola" d="M190 178 C228 170 236 128 214 112" fill="none" stroke="#f7c9a0" stroke-width="16" stroke-linecap="round"/>
+        <g class="cuerpo">
+          <polygon points="52,86 66,22 112,62" fill="#ffd9b8" stroke="#f2b88b" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="188,86 174,22 128,62" fill="#ffd9b8" stroke="#f2b88b" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="66,70 72,40 94,62" fill="#ffb3c6"/>
+          <polygon points="174,70 168,40 146,62" fill="#ffb3c6"/>
+          <ellipse cx="120" cy="140" rx="92" ry="78" fill="#ffd9b8" stroke="#f2b88b" stroke-width="3"/>
+          <ellipse cx="94" cy="208" rx="22" ry="12" fill="#fff0e3" stroke="#f2b88b" stroke-width="3"/>
+          <ellipse cx="146" cy="208" rx="22" ry="12" fill="#fff0e3" stroke="#f2b88b" stroke-width="3"/>
+          <ellipse cx="62" cy="158" rx="15" ry="9" fill="#ff9db5" opacity=".55"/>
+          <ellipse cx="178" cy="158" rx="15" ry="9" fill="#ff9db5" opacity=".55"/>
+          <g class="ojos" fill="#4a3328" stroke="#4a3328" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+            <g class="n"><ellipse cx="88" cy="132" rx="9" ry="12" stroke="none"/><ellipse cx="152" cy="132" rx="9" ry="12" stroke="none"/><circle cx="91" cy="127" r="3.5" fill="#fff" stroke="none"/><circle cx="155" cy="127" r="3.5" fill="#fff" stroke="none"/></g>
+            <g class="h" fill="none"><path d="M76 138 q12 -18 24 0"/><path d="M140 138 q12 -18 24 0"/></g>
+            <g class="q" fill="none"><path d="M78 124 l18 9 l-18 9"/><path d="M162 124 l-18 9 l18 9"/></g>
+            <g class="s"><ellipse cx="88" cy="134" rx="9" ry="12" stroke="none"/><ellipse cx="152" cy="134" rx="9" ry="12" stroke="none"/><circle cx="91" cy="129" r="3.5" fill="#fff" stroke="none"/><circle cx="155" cy="129" r="3.5" fill="#fff" stroke="none"/><path d="M76 116 l22 6 M164 116 l-22 6" fill="none" stroke-width="4"/><path d="M82 152 q-6 10 0 14 q6 -4 0 -14z" fill="#8fd3ff" stroke="none"/></g>
+          </g>
+          <polygon points="113,152 127,152 120,161" fill="#ff7fa1"/>
+          <g class="boca" fill="none" stroke="#4a3328" stroke-width="4" stroke-linecap="round">
+            <g class="mn"><path d="M120 161 q-1 10 -13 10 M120 161 q1 10 13 10"/></g>
+            <g class="ms"><path d="M104 174 q16 -14 32 0"/></g>
+          </g>
+          <g stroke="#c9a08a" stroke-width="3" stroke-linecap="round">
+            <path d="M40 150 l-26 -6 M40 160 l-28 4 M200 150 l26 -6 M200 160 l28 4"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="sombra"></div>
+    <div class="pista">Tócame para apachurrarme 🐾</div>
+  </section>
+
+  <section class="chat" aria-label="Chat con Tikky">
+    <div class="top">Tikky 🐱 <small>aquí para servirte</small><small class="estado" id="estado"></small></div>
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <form class="form" id="form" autocomplete="off">
+      <input id="entrada" type="text" placeholder="Escríbele a Tikky…" enterkeyhint="send" aria-label="Mensaje">
+      <button type="submit">Enviar</button>
+    </form>
+  </section>
+</main>
+
+<script>
+/* =====================================================================
+   Esta página SOLO dibuja y anima. Todo lo que Tikky sabe, aprende y
+   decide vive en el servidor Python (tikky_core.py) y llega por la API.
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+/* Identificador de ESTA persona en ESTE navegador: con él Tikky guarda su perfil aparte.
+   Vive en localStorage para que te recuerde aunque cierres la pestaña. */
+const SID = (() => {
+  const nuevo = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
+  try { let s = localStorage.getItem("tikky_sid"); if (!s) { s = nuevo(); localStorage.setItem("tikky_sid", s); } return s; }
+  catch (e) { return nuevo(); }
+})();
+
+/* ---------- Gatita ---------- */
+const gato = $("gato"), wrap = $("gatoWrap"), habla = $("habla");
+let tMood, tHabla;
+function mood(m, ms = 1700) { gato.dataset.m = m; clearTimeout(tMood); if (m !== "n") tMood = setTimeout(() => gato.dataset.m = "n", ms); }
+function anim(c) { wrap.classList.remove("sacude", "apachurra"); void wrap.offsetWidth; wrap.classList.add(c); }
+function dice(t) { habla.textContent = t; habla.classList.add("on"); clearTimeout(tHabla); tHabla = setTimeout(() => habla.classList.remove("on"), 2600); }
+function corazones() {
+  const escena = wrap.closest(".escena"), r = wrap.getBoundingClientRect(), p = escena.getBoundingClientRect();
+  for (let i = 0; i < 5; i++) {
+    const h = document.createElement("span"); h.className = "corazon"; h.textContent = pick(["💖", "💛", "✨", "💗"]);
+    h.style.left = (r.left - p.left + Math.random() * r.width) + "px"; h.style.top = (r.top - p.top + r.height * .25) + "px";
+    h.style.animationDelay = (i * .12) + "s"; escena.appendChild(h); setTimeout(() => h.remove(), 1700);
+  }
+}
+/* La emoción llega desde Python: feliz | triste | confusa | ronronea | neutral */
+function emocion(e) {
+  if (e === "feliz") { anim("sacude"); mood("h"); corazones(); }
+  else if (e === "ronronea") { mood("h", 2000); corazones(); }
+  else if (e === "triste") { anim("apachurra"); mood("s"); }
+  else if (e === "confusa") { mood("q", 2000); }
+  else { mood("h", 1000); }
+}
+wrap.addEventListener("click", () => { anim("apachurra"); mood("q", 800); dice(pick(["¡Miau!", "¡Me apachurras! 😹", "¡Cosquillas! 🐾", "Prrr~ 💛"])); });
+
+/* ---------- Chat ---------- */
+const msgs = $("msgs");
+function bubble(clase, html) { const d = document.createElement("div"); d.className = "b " + clase; d.innerHTML = html; msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; }
+function chips(items) {
+  const w = document.createElement("div"); w.className = "chips";
+  items.forEach(o => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = o.texto;
+    b.onclick = () => { w.remove(); enviar(o.enviar, o.texto); }; w.appendChild(b);
+  });
+  msgs.appendChild(w); msgs.scrollTop = msgs.scrollHeight;
+}
+function botonesVoto(burbuja, id, texto) {
+  const fb = document.createElement("div"); fb.className = "fb";
+  [["👍", 1, "Buena respuesta"], ["👎", -1, "Mala respuesta"]].forEach(([e, v, t]) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "fbtn"; b.textContent = e; b.title = t; b.setAttribute("aria-label", t);
+    b.onclick = () => { fb.remove(); votar(id, v, texto); }; fb.appendChild(b);
+  });
+  burbuja.appendChild(fb);
+}
+
+/* ---------- Conexión con el cerebro (Python) ---------- */
+async function pedir(url, cuerpo) {
+  const r = await fetch(url, cuerpo ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) } : undefined);
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+function mostrar(r) {
+  if (r.aprendidas !== undefined) $("estado").textContent = (r.modo === "embeddings" ? "🧠 entiendo significados" : "modo básico") + " · " + r.aprendidas + " cosas aprendidas";
+  emocion(r.emocion);
+  r.mensajes.forEach((m, i) => setTimeout(() => {
+    const pill = m.sino ? `<span class="sn ${m.sino}">${m.sino === "si" ? "¡SÍ!" : "NO"}</span>` : "";
+    const b = bubble("cat", pill + esc(m.texto));
+    if (i === 0) {
+      dice(m.sino ? (m.sino === "si" ? "¡Síííí! 🐾" : "Nooo… 🥺") : (m.texto.length > 60 ? "¡Miau! 🐾" : m.texto));
+      if (r.id != null) botonesVoto(b, r.id, m.texto);
+    }
+    if (i === r.mensajes.length - 1 && r.opciones && r.opciones.length) chips(r.opciones);
+  }, i * 450));
+}
+function falla() {
+  mood("s", 2500); anim("apachurra");
+  bubble("cat", "No puedo conectarme con mi cerebro 🙀 ¿Está corriendo <b>server.py</b>? Ábrelo y recarga la página.");
+}
+let ocupado = false;
+async function conCarga(fn) {
+  if (ocupado) return; ocupado = true;
+  const c = bubble("cat typing", "Tikky está pensando 🐾…");
+  try { const r = await fn(); c.remove(); mostrar(r); } catch (e) { c.remove(); falla(); } finally { ocupado = false; }
+}
+function enviar(valor, visible = valor) { bubble("me", esc(visible)); return conCarga(() => pedir("/api/chat", { sid: SID, mensaje: valor })); }
+function votar(id, voto, texto) { return conCarga(() => pedir("/api/feedback", { sid: SID, id, voto, texto })); }
+
+$("form").addEventListener("submit", e => { e.preventDefault(); const t = $("entrada").value.trim(); if (!t) return; $("entrada").value = ""; enviar(t); });
+
+/* ---------- Inicio ---------- */
+setTimeout(() => conCarga(() => pedir("/api/inicio?sid=" + encodeURIComponent(SID))), 400);
+</script>
+</body>
+</html>

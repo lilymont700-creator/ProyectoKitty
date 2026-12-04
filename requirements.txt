@@ -1,0 +1,5 @@
+flask
+numpy
+scikit-learn
+# Opcional (hace a Tikky más lista: entiende significados). Si falla en tu Python, no pasa nada:
+# sentence-transformers
