@@ -1,11 +1,13 @@
 import random
 import shutil
 import statistics
+import sys
 import tempfile
 import time
 from collections import Counter, defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # para encontrar tikky_core desde datos/
 import tikky_core as K
 import semilla as S
 
